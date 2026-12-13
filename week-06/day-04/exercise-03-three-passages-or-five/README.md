@@ -21,9 +21,9 @@
 **What you need to know first:**
 
 - The number of passages is how many of the nearest passages the search returns and the prompt carries. The week has used 3.
-- With 5, the hit rate counts a hit when the expected passage is among the top 5. More passages can find what 3 missed, and they also put more text, some of it off the point, in front of the model.
+- With 5, the hit rate counts a hit when the expected passage is among the top 5. More passages can find what 3 missed, and they also put more text, some of it off the point, in front of the model. So the extra passages may find more, and may make the model say "the documents do not say" less often.
 - Two runs compare fairly when one setting changed and everything else stayed the same: the questions, the index, the prompt and the model.
-- A choice is defended by the numbers it rests on. "5 passages made the score worse, so I kept 3" is a full answer.
+- A choice is defended by the numbers it rests on. "With 5 passages the share that says so fell, so I kept 3", with cell 4's numbers in it, is a full answer.
 
 **What you have:**
 
@@ -77,7 +77,7 @@ Why: this run is the one you compare against. It is the assistant as the week bu
 
 1. Run cell 2. It takes about a minute.
 
-You should see the hit rate, the share that says "the documents do not say", the misses, and `Kept as the run '3 passages'`.
+You should see the hit rate, the share that says "the documents do not say", the misses, and `Kept as the run '3 passages'`. Your numbers can differ from the course's run and from a classmate's: the search and the model's answers vary. If you run cell 2 again, its new run replaces the one it kept before.
 
 Notebook cell 2:
 
@@ -128,7 +128,7 @@ print(f"5 passages: hit rate {FIVE['hit_rate']:.2f}, says so {FIVE['abstain_shar
 Why: on Friday a reviewer reads your choice, not your notebook. A sentence that names the numbers lets them check it.
 
 1. In cell 5, type `3` or `5` for `CHOICE`, in place of `None`, with no quotes.
-2. Type `WHY`, one sentence in quotes, that names the numbers your choice rests on.
+2. Type `WHY`, one sentence in quotes, that names the numbers your choice rests on. Copy each number from cell 4, with its two decimals, and name at least one number of each run.
 3. Run cell 5.
 
 You should see your choice and your sentence.
@@ -156,12 +156,12 @@ print("Because:", WHY)
 
 ### Step 6. Check
 
-Why: cell 6 tells you whether both runs are kept and whether your sentence names a number of them.
+Why: cell 6 tells you whether both runs are kept and whether your sentence names their numbers.
 
 1. Run cell 6.
 2. If it prints `Not yet:`, do the step that each line under it names. Then run cell 6 again.
 
-You should see a line that starts with `Done:`, with your choice and your sentence. No choice is wrong: the check reads only that the sentence names the runs' numbers.
+You should see a line that starts with `Done:`, with your choice and your sentence. No choice is wrong: the check reads only that each number with two decimals in your sentence is one that cell 4 printed, and that the sentence names a number of each run.
 
 Notebook cell 6:
 
@@ -224,7 +224,7 @@ This step is worth no points, and the check cell does not read it. The trainer d
 
 **Steps:**
 
-1. On your Workstation, open a terminal.
+1. On your Workstation, open a terminal. If the Workstation has stopped after a while unused, open the Cloud Workstations page, click **Start**, wait for **Running**, then click **Launch**.
 2. Copy this command into the terminal. Replace `<you>` with your sign-in name, as Databricks shows it. Press Enter.
 
    Terminal:
@@ -234,15 +234,15 @@ This step is worth no points, and the check cell does not read it. The trainer d
    ```
 
 3. In what it prints, copy the number after `experiment_id`.
-4. Copy this command into the terminal. Replace `<experiment_id>` with that number. Press Enter.
+4. Copy this command into the terminal. Replace `<experiment_id>` with that number. Press Enter. The part after `|` prints only each run's name and numbers, one line per run, instead of every detail Databricks keeps.
 
    Terminal:
 
    ```text
-   databricks experiments search-runs -p course -o json --json '{"experiment_ids": ["<experiment_id>"]}'
+   databricks experiments search-runs -p course -o json --json '{"experiment_ids": ["<experiment_id>"]}' | python3 -c 'import json,sys; [print(r["info"]["run_name"], {m["key"]: m["value"] for m in r["data"]["metrics"]}) for r in json.load(sys.stdin)]'
    ```
 
-5. Look for the runs named `3 passages` and `5 passages`. Their `hit_rate` and `abstain_share` are the numbers that cell 4 showed. If cell 1's `USE_SAVED` was `True`, no run was kept, so skip this step.
+5. Look for the lines that start `3 passages` and `5 passages`. Their `hit_rate` and `abstain_share` are the numbers that cell 4 showed. Other lines are runs from other cells, such as `working assistant, 3 passages` from exercise 1. If cell 1's `USE_SAVED` was `True`, no run was kept, so skip this step.
 
 ### Afterwards, together
 
